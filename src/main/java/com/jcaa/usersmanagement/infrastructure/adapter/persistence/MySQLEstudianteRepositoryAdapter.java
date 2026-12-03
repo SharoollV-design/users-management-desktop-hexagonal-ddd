@@ -22,7 +22,7 @@ public class MySQLEstudianteRepositoryAdapter implements  EstudianteRepositoryPo
         EstudianteEntity entity = EstudianteMapper.toEntity(estudiante);
         
         // Consultas apuntando a tu tabla ALUMNO y sus columnas reales
-        String sql = "INSERT INTO ALUMNO (id_codigo, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, correo, identificacion) " +
+        String sql = "INSERT INTO alumno (id_codigo, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, correo, identificacion) " +
                      "VALUES (?, ?, ?, ?, ?, ?, ?) " +
                      "ON DUPLICATE KEY UPDATE " +
                      "primer_nombre = VALUES(primer_nombre), " +
@@ -53,12 +53,13 @@ public class MySQLEstudianteRepositoryAdapter implements  EstudianteRepositoryPo
     public Optional<Estudiante> findById(String id) {
         // Buscamos por la llave primaria real: id_codigo
         String sql = "SELECT id_codigo, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, correo, identificacion " +
-                     "FROM ALUMNO WHERE id_codigo = ?";
+                     "FROM alumno WHERE id_codigo = ?";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
-            pstmt.setString(1, id);
+            String cleanId = id == null ? "" : id.trim();
+            pstmt.setString(1, cleanId);
             ResultSet rs = pstmt.executeQuery();
 
             if (rs.next()) {
@@ -85,7 +86,7 @@ public class MySQLEstudianteRepositoryAdapter implements  EstudianteRepositoryPo
     public Optional<Estudiante> findByEmail(String email) {
         // Buscamos por correo en lugar de email
         String sql = "SELECT id_codigo, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, correo, identificacion " +
-                     "FROM ALUMNO WHERE correo = ?";
+                     "FROM alumno WHERE correo = ?";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -112,7 +113,7 @@ public class MySQLEstudianteRepositoryAdapter implements  EstudianteRepositoryPo
     @Override
     public List<Estudiante> findAll() {
         List<Estudiante> lista = new ArrayList<>();
-        String sql = "SELECT id_codigo, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, correo, identificacion FROM ALUMNO";
+        String sql = "SELECT id_codigo, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, correo, identificacion FROM alumno";
 
         try (Connection conn = DatabaseConnection.getConnection();
              Statement stmt = conn.createStatement();
@@ -137,12 +138,13 @@ public class MySQLEstudianteRepositoryAdapter implements  EstudianteRepositoryPo
     @Override
     public void deleteById(String id) {
         // Eliminamos usando id_codigo
-        String sql = "DELETE FROM ALUMNO WHERE id_codigo = ?";
+        String sql = "DELETE FROM alumno WHERE id_codigo = ?";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
-            pstmt.setString(1, id);
+            String cleanId = id == null ? "" : id.trim();
+            pstmt.setString(1, cleanId);
             pstmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Error al eliminar alumno en MySQL: " + e.getMessage(), e);
